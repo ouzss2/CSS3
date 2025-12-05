@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz CSS - 30 Questions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .quiz-header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .quiz-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .quiz-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .difficulty-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .difficulty-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .difficulty-dot.active {
+            background-color: var(--accent);
+        }
+        
+        .quiz-progress {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.3);
+            margin-top: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+        
+        .quiz-body {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+        }
+        
+        .question-container {
+            flex-grow: 1;
+        }
+        
+        .question-number {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .question-number i {
+            color: var(--primary);
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            background-color: var(--light);
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .option:hover {
+            border-color: var(--primary);
+            background-color: #f0f4ff;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            border-color: var(--primary);
+            background-color: #e6eeff;
+            box-shadow: 0 2px 8px rgba(67, 97, 238, 0.2);
+        }
+        
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        
+        .option.selected .option-letter {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .quiz-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-prev {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        
+        .btn-prev:hover:not(:disabled) {
+            background-color: #e2e6ea;
+        }
+        
+        .btn-next, .btn-submit {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-next:hover:not(:disabled), .btn-submit:hover:not(:disabled) {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-restart {
+            background-color: var(--success);
+            color: white;
+            margin: 20px auto 0;
+        }
+        
+        .btn-restart:hover {
+            background-color: #3a9c35;
+            transform: translateY(-2px);
+        }
+        
+        .results-container {
+            text-align: center;
+            padding: 40px 30px;
+            display: none;
+        }
+        
+        .results-header {
+            margin-bottom: 30px;
+        }
+        
+        .results-header h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: conic-gradient(var(--success) 0% 70%, #e9ecef 70% 100%);
+            position: relative;
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: white;
+        }
+        
+        .score-text {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        
+        .score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1;
+        }
+        
+        .score-total {
+            font-size: 1.2rem;
+            color: var(--gray);
+        }
+        
+        .result-message {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: var(--dark);
+        }
+        
+        .feedback-container {
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .feedback-item {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            background-color: var(--light);
+        }
+        
+        .feedback-item.correct {
+            border-left: 5px solid var(--success);
+        }
+        
+        .feedback-item.incorrect {
+            border-left: 5px solid var(--danger);
+        }
+        
+        .feedback-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feedback-answer {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .correct-answer {
+            color: var(--success);
+            font-weight: 600;
+        }
+        
+        .incorrect-answer {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        
+        .feedback-explanation {
+            color: var(--gray);
+            font-style: italic;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #dee2e6;
+        }
+        
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+        
+        .timer i {
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .quiz-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .score-circle {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .score-circle::before {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .score-value {
+                font-size: 2.5rem;
+            }
+        }
+        
+        .floating-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            border-radius: 50%;
+        }
+        
+        .shape-1 {
+            width: 80px;
+            height: 80px;
+            background-color: var(--accent);
+            top: 10%;
+            left: 5%;
+            animation: float 15s infinite linear;
+        }
+        
+        .shape-2 {
+            width: 120px;
+            height: 120px;
+            background-color: var(--primary);
+            top: 60%;
+            right: 5%;
+            animation: float 20s infinite linear reverse;
+        }
+        
+        .shape-3 {
+            width: 60px;
+            height: 60px;
+            background-color: var(--secondary);
+            bottom: 10%;
+            left: 10%;
+            animation: float 12s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+            }
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .easy-badge {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .medium-badge {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .intermediate-badge {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        
+        <div class="quiz-header">
+            <h1><i class="fab fa-css3-alt"></i> Quiz CSS </h1>
+            
+            <div class="difficulty-indicator">
+                <div class="difficulty-dot active"></div>
+                <div class="difficulty-dot active"></div>
+                <div class="difficulty-dot active"></div>
+                <div class="difficulty-dot"></div>
+                <div class="difficulty-dot"></div>
+            </div>
+            
+            
+        </div>
+        
+        <div class="quiz-body">
+            <div id="question-container" class="question-container">
+               
+            </div>
+            
+            <div class="quiz-footer">
+                <button class="btn btn-prev" id="prev-btn" disabled>
+                    <i class="fas fa-arrow-left"></i> Précédent
+                </button>
+                
+                <div class="timer">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">25:00</span>
+                </div>
+                
+                <button class="btn btn-next" id="next-btn">
+                    Suivant <i class="fas fa-arrow-right"></i>
+                </button>
+                
+                <button class="btn btn-submit" id="submit-btn" style="display: none;">
+                    <i class="fas fa-paper-plane"></i> Soumettre
+                </button>
+            </div>
+        </div>
+        
+        <div id="results-container" class="results-container">
+            <div class="results-header">
+                <h2>Résultats du Quiz CSS</h2>
+            </div>
+            
+            <div class="score-circle">
+                <div class="score-text">
+                    <div class="score-value" id="score-value">0</div>
+                    <div class="score-total">/ 30</div>
+                </div>
+            </div>
+            
+            <div class="result-message" id="result-message"></div>
+            
+            <div class="feedback-container" id="feedback-container">
+                <!-- Feedback will be inserted here by JavaScript -->
+            </div>
+            
+            <button class="btn btn-restart" id="restart-btn">
+                <i class="fas fa-redo"></i> Recommencer le quiz
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Questions du quiz CSS (30 questions équilibrées)
+        const originalQuestions = [
+            // Niveau Facile (1-10)
+            {
+                question: "Que signifie CSS?",
+                options: [
+                    "Cascading Style Sheets",
+                    "Computer Style Sheets",
+                    "Creative Style System",
+                    "Colorful Style Sheets"
+                ],
+                correct: 0,
+                explanation: "CSS signifie Cascading Style Sheets (Feuilles de Style en Cascade). C'est le langage utilisé pour styliser les pages web.",
+                difficulty: "easy"
+            },
+            {
+                question: "Quelle propriété change la couleur du texte?",
+                options: [
+                    "text-color",
+                    "font-color",
+                    "color",
+                    "text-style"
+                ],
+                correct: 2,
+                explanation: "La propriété 'color' est utilisée pour définir la couleur du texte. Exemple: color: red;",
+                difficulty: "easy"
+            },
+            {
+                question: "Comment sélectionner un élément avec la classe 'menu'?",
+                options: [
+                    "#menu",
+                    ".menu",
+                    "*menu",
+                    "menu"
+                ],
+                correct: 1,
+                explanation: "Le point (.) est utilisé pour sélectionner les éléments par classe. Pour la classe 'menu', on utilise '.menu'.",
+                difficulty: "easy"
+            },
+            {
+                question: "Quelle propriété définit la couleur d'arrière-plan?",
+                options: [
+                    "bgcolor",
+                    "background-color",
+                    "backcolor",
+                    "color-background"
+                ],
+                correct: 1,
+                explanation: "La propriété 'background-color' définit la couleur d'arrière-plan d'un élément.",
+                difficulty: "easy"
+            },
+            {
+                question: "Quelle propriété ajoute de l'espace à l'intérieur d'un élément?",
+                options: [
+                    "margin",
+                    "padding",
+                    "border",
+                    "spacing"
+                ],
+                correct: 1,
+                explanation: "La propriété 'padding' ajoute de l'espace entre le contenu et la bordure de l'élément.",
+                difficulty: "easy"
+            },
+            {
+                question: "Comment centrer du texte horizontalement?",
+                options: [
+                    "align: center",
+                    "text-align: center",
+                    "center: true",
+                    "horizontal-align: center"
+                ],
+                correct: 1,
+                explanation: "La propriété 'text-align: center' centre le texte horizontalement dans son conteneur.",
+                difficulty: "easy"
+            },
+            {
+                question: "Quelle propriété change la taille de la police?",
+                options: [
+                    "text-size",
+                    "font-size",
+                    "text-style",
+                    "font-weight"
+                ],
+                correct: 1,
+                explanation: "La propriété 'font-size' contrôle la taille de la police. Exemple: font-size: 16px;",
+                difficulty: "easy"
+            },
+            {
+                question: "Comment rendre un texte en gras?",
+                options: [
+                    "font-weight: bold",
+                    "text-style: bold",
+                    "font: bold",
+                    "bold: true"
+                ],
+                correct: 0,
+                explanation: "La propriété 'font-weight: bold' rend le texte en gras. On peut aussi utiliser 'font-weight: 700'.",
+                difficulty: "easy"
+            },
+            {
+                question: "Quelle propriété ajoute une bordure?",
+                options: [
+                    "border",
+                    "outline",
+                    "frame",
+                    "stroke"
+                ],
+                correct: 0,
+                explanation: "La propriété 'border' ajoute une bordure autour d'un élément. Exemple: border: 1px solid black;",
+                difficulty: "easy"
+            },
+            {
+                question: "Comment cacher un élément?",
+                options: [
+                    "display: none",
+                    "visibility: hidden",
+                    "opacity: 0",
+                    "Toutes ces réponses"
+                ],
+                correct: 3,
+                explanation: "On peut cacher un élément de plusieurs façons: display: none (le supprime du flux), visibility: hidden (le cache mais garde l'espace), opacity: 0 (le rend transparent).",
+                difficulty: "easy"
+            },
+            
+            // Niveau Intermédiaire (11-20)
+            {
+                question: "Que fait 'position: relative'?",
+                options: [
+                    "Positionne l'élément par rapport à la page",
+                    "Positionne l'élément par rapport à sa position normale",
+                    "Positionne l'élément de façon fixe",
+                    "Positionne l'élément de façon absolue"
+                ],
+                correct: 1,
+                explanation: "'position: relative' positionne l'élément par rapport à sa position normale dans le flux du document.",
+                difficulty: "medium"
+            },
+            {
+                question: "Quelle unité est relative à la taille de police de l'élément parent?",
+                options: [
+                    "px",
+                    "em",
+                    "rem",
+                    "%"
+                ],
+                correct: 1,
+                explanation: "L'unité 'em' est relative à la taille de police de l'élément parent. 1em = 100% de la taille de police du parent.",
+                difficulty: "medium"
+            },
+            {
+                question: "Comment créer une mise en page flexible?",
+                options: [
+                    "display: block",
+                    "display: flex",
+                    "display: grid",
+                    "display: inline"
+                ],
+                correct: 1,
+                explanation: "'display: flex' active le modèle Flexible Box Layout (Flexbox) pour créer des mises en page flexibles et réactives.",
+                difficulty: "medium"
+            },
+            {
+                question: "Que fait la pseudo-classe ':hover'?",
+                options: [
+                    "Applique des styles au clic",
+                    "Applique des styles au survol",
+                    "Applique des styles au focus",
+                    "Applique des styles aux liens visités"
+                ],
+                correct: 1,
+                explanation: "La pseudo-classe ':hover' applique des styles lorsque l'utilisateur survole un élément avec la souris.",
+                difficulty: "medium"
+            },
+            {
+                question: "Comment créer une animation CSS?",
+                options: [
+                    "Avec la propriété 'animation' et '@keyframes'",
+                    "Avec la propriété 'transition' uniquement",
+                    "Avec JavaScript uniquement",
+                    "Avec la propriété 'transform' uniquement"
+                ],
+                correct: 0,
+                explanation: "Pour créer des animations CSS, on utilise la propriété 'animation' avec des '@keyframes' pour définir les étapes de l'animation.",
+                difficulty: "medium"
+            },
+            {
+                question: "Quelle propriété crée des ombres portées?",
+                options: [
+                    "shadow",
+                    "box-shadow",
+                    "drop-shadow",
+                    "text-shadow"
+                ],
+                correct: 1,
+                explanation: "La propriété 'box-shadow' ajoute une ou plusieurs ombres à un élément. Exemple: box-shadow: 2px 2px 5px gray;",
+                difficulty: "medium"
+            },
+            {
+                question: "Que signifie 'float: left'?",
+                options: [
+                    "L'élément flotte à gauche",
+                    "L'élément est positionné à gauche",
+                    "L'élément est aligné à gauche",
+                    "L'élément devient transparent"
+                ],
+                correct: 0,
+                explanation: "'float: left' fait flotter l'élément vers la gauche, permettant au contenu de s'enrouler autour de lui.",
+                difficulty: "medium"
+            },
+            {
+                question: "Comment créer un sélecteur pour les liens non visités?",
+                options: [
+                    "a:link",
+                    "a:visited",
+                    "a:hover",
+                    "a:active"
+                ],
+                correct: 0,
+                explanation: "La pseudo-classe ':link' sélectionne tous les liens qui n'ont pas encore été visités.",
+                difficulty: "medium"
+            },
+            {
+                question: "Quelle propriété contrôle l'espacement entre les lettres?",
+                options: [
+                    "letter-spacing",
+                    "word-spacing",
+                    "line-height",
+                    "text-spacing"
+                ],
+                correct: 0,
+                explanation: "La propriété 'letter-spacing' contrôle l'espacement entre les caractères dans un texte.",
+                difficulty: "medium"
+            },
+            {
+                question: "Comment utiliser une police personnalisée?",
+                options: [
+                    "Avec @font-face",
+                    "Avec font-family uniquement",
+                    "Avec @import uniquement",
+                    "Avec link dans le HTML uniquement"
+                ],
+                correct: 0,
+                explanation: "La règle '@font-face' permet d'utiliser des polices personnalisées qui ne sont pas installées sur l'ordinateur de l'utilisateur.",
+                difficulty: "medium"
+            },
+            
+            // Niveau Intermédiaire Avancé (21-30)
+            {
+                question: "Que fait 'z-index'?",
+                options: [
+                    "Contrôle la transparence",
+                    "Contrôle l'ordre d'empilement",
+                    "Contrôle la taille en Z",
+                    "Contrôle la profondeur 3D"
+                ],
+                correct: 1,
+                explanation: "La propriété 'z-index' contrôle l'ordre d'empilement des éléments positionnés. Un élément avec un z-index plus élevé apparaît au-dessus.",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Comment créer une grille CSS?",
+                options: [
+                    "display: flex",
+                    "display: grid",
+                    "display: table",
+                    "display: block"
+                ],
+                correct: 1,
+                explanation: "'display: grid' transforme un élément en conteneur de grille, permettant de créer des mises en page complexes en 2 dimensions.",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Quelle propriété permet de redimensionner un élément?",
+                options: [
+                    "transform: scale()",
+                    "resize",
+                    "width/height",
+                    "Toutes ces réponses"
+                ],
+                correct: 3,
+                explanation: "Plusieurs propriétés permettent de redimensionner: transform: scale() pour l'échelle, resize pour permettre le redimensionnement par l'utilisateur, et width/height pour les dimensions.",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Que fait 'calc()' en CSS?",
+                options: [
+                    "Fait des calculs mathématiques",
+                    "Calcule la taille de l'écran",
+                    "Calcule la couleur",
+                    "Calcule la position"
+                ],
+                correct: 0,
+                explanation: "La fonction 'calc()' permet d'effectuer des calculs mathématiques dans les valeurs CSS. Exemple: width: calc(100% - 20px);",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Comment créer un dégradé linéaire?",
+                options: [
+                    "gradient: linear(...)",
+                    "background: linear-gradient(...)",
+                    "color: gradient(...)",
+                    "background-gradient: linear(...)"
+                ],
+                correct: 1,
+                explanation: "On utilise 'background: linear-gradient()' pour créer un dégradé linéaire. Exemple: background: linear-gradient(to right, red, blue);",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Quelle propriété permet de créer des transitions?",
+                options: [
+                    "transition",
+                    "animation",
+                    "transform",
+                    "change"
+                ],
+                correct: 0,
+                explanation: "La propriété 'transition' permet de créer des animations fluides entre deux états d'un élément. Exemple: transition: all 0.3s ease;",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Que fait 'overflow: hidden'?",
+                options: [
+                    "Cache le contenu qui dépasse",
+                    "Ajoute une barre de défilement",
+                    "Affiche le contenu qui dépasse",
+                    "Empêche le débordement"
+                ],
+                correct: 0,
+                explanation: "'overflow: hidden' cache tout contenu qui dépasse les limites de l'élément, sans ajouter de barres de défilement.",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Comment sélectionner le premier enfant d'un élément?",
+                options: [
+                    ":first-child",
+                    ":first",
+                    ":child-first",
+                    ":first-of-type"
+                ],
+                correct: 0,
+                explanation: "La pseudo-classe ':first-child' sélectionne le premier enfant d'un élément parent.",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Que fait 'object-fit: cover' pour les images?",
+                options: [
+                    "L'image couvre tout le conteneur",
+                    "L'image est centrée",
+                    "L'image est réduite",
+                    "L'image est étirée"
+                ],
+                correct: 0,
+                explanation: "'object-fit: cover' fait en sorte que l'image couvre tout le conteneur en conservant son ratio d'aspect, éventuellement en rognant l'image.",
+                difficulty: "intermediate"
+            },
+            {
+                question: "Comment créer des variables CSS?",
+                options: [
+                    "--nom-variable: valeur;",
+                    "var nom = valeur;",
+                    "$variable: valeur;",
+                    "variable(nom, valeur);"
+                ],
+                correct: 0,
+                explanation: "Les variables CSS (Custom Properties) se définissent avec --nom-variable: valeur; et s'utilisent avec var(--nom-variable).",
+                difficulty: "intermediate"
+            }
+        ];
+
+        // Fonction pour mélanger un tableau (algorithme de Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Variables d'état du quiz
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let timeLeft = 25 * 60; // 25 minutes en secondes
+        let timerInterval;
+        let questions = [];
+
+        // Éléments DOM
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreValue = document.getElementById('score-value');
+        const resultMessage = document.getElementById('result-message');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const restartBtn = document.getElementById('restart-btn');
+        const timerElement = document.getElementById('timer');
+        const difficultyIndicator = document.querySelector('.difficulty-indicator');
+
+        // Initialisation du quiz
+        function initQuiz() {
+            // Mélanger les questions
+            questions = shuffleArray([...originalQuestions]);
+            
+            // Initialiser le tableau des réponses utilisateur
+            userAnswers = new Array(questions.length).fill(null);
+            
+            showQuestion(currentQuestion);
+            updateProgressBar();
+            updateNavigationButtons();
+            startTimer();
+        }
+
+        // Afficher une question
+        function showQuestion(index) {
+            const question = questions[index];
+            const letters = ['A', 'B', 'C', 'D'];
+            
+            // Mettre à jour l'indicateur de difficulté
+            updateDifficultyIndicator(index);
+            
+            // Créer le badge de difficulté
+            let difficultyBadge = '';
+            let badgeClass = '';
+            let badgeText = '';
+            
+            if (question.difficulty === 'easy') {
+                badgeClass = 'easy-badge';
+                badgeText = 'Facile';
+            } else if (question.difficulty === 'medium') {
+                badgeClass = 'medium-badge';
+                badgeText = 'Intermédiaire';
+            } else {
+                badgeClass = 'intermediate-badge';
+                badgeText = 'Avancé';
+            }
+            
+            difficultyBadge = `<span class="difficulty-badge ${badgeClass}">${badgeText}</span>`;
+            
+            let optionsHTML = '';
+            question.options.forEach((option, i) => {
+                const isSelected = userAnswers[index] === i;
+                optionsHTML += `
+                    <div class="option ${isSelected ? 'selected' : ''}" data-index="${i}">
+                        <div class="option-letter">${letters[i]}</div>
+                        <div class="option-text">${option}</div>
+                    </div>
+                `;
+            });
+            
+            questionContainer.innerHTML = `
+                <div class="question-number">
+                    <i class="fas fa-question-circle"></i>
+                    Question ${index + 1} sur ${questions.length}
+                    ${difficultyBadge}
+                </div>
+                <div class="question-text">${question.question}</div>
+                <div class="options-container">${optionsHTML}</div>
+            `;
+            
+            // Ajouter les écouteurs d'événements aux options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    selectOption(this, index);
+                });
+            });
+        }
+
+        // Mettre à jour l'indicateur de difficulté
+        function updateDifficultyIndicator(index) {
+            const dots = difficultyIndicator.querySelectorAll('.difficulty-dot');
+            const question = questions[index];
+            
+            // Réinitialiser tous les points
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            // Activer les points en fonction de la difficulté
+            let activeDots = 1;
+            if (question.difficulty === 'medium') activeDots = 3;
+            if (question.difficulty === 'intermediate') activeDots = 5;
+            
+            for (let i = 0; i < activeDots; i++) {
+                dots[i].classList.add('active');
+            }
+        }
+
+        // Sélectionner une option
+        function selectOption(optionElement, questionIndex) {
+            // Désélectionner toutes les options de cette question
+            document.querySelectorAll(`.option`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Sélectionner l'option cliquée
+            optionElement.classList.add('selected');
+            
+            // Enregistrer la réponse de l'utilisateur
+            const selectedIndex = parseInt(optionElement.getAttribute('data-index'));
+            userAnswers[questionIndex] = selectedIndex;
+            
+            // Mettre à jour les boutons de navigation
+            updateNavigationButtons();
+        }
+
+        // Mettre à jour la barre de progression
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Mettre à jour les boutons de navigation
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'flex';
+                submitBtn.disabled = userAnswers[currentQuestion] === null;
+            } else {
+                nextBtn.style.display = 'flex';
+                submitBtn.style.display = 'none';
+                nextBtn.disabled = userAnswers[currentQuestion] === null;
+            }
+        }
+
+        // Démarrer le minuteur
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        // Mettre à jour l'affichage du minuteur
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Changer la couleur lorsque le temps est presque écoulé
+            if (timeLeft < 300) { // 5 minutes
+                timerElement.style.color = 'var(--danger)';
+            }
+        }
+
+        // Aller à la question précédente
+        prevBtn.addEventListener('click', function() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateProgressBar();
+                updateNavigationButtons();
+            }
+        });
+
+        // Aller à la question suivante
+        nextBtn.addEventListener('click', function() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateProgressBar();
+                updateNavigationButtons();
+            }
+        });
+
+        // Soumettre le quiz
+        submitBtn.addEventListener('click', function() {
+            clearInterval(timerInterval);
+            showResults();
+        });
+
+        // Afficher les résultats
+        function showResults() {
+            // Calculer le score
+            let score = 0;
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                }
+            });
+            
+            // Mettre à jour le score dans le cercle
+            scoreValue.textContent = score;
+            
+            // Mettre à jour le dégradé du cercle de score
+            const percentage = (score / questions.length) * 100;
+            document.querySelector('.score-circle').style.background = 
+                `conic-gradient(var(--success) 0% ${percentage}%, #e9ecef ${percentage}% 100%)`;
+            
+            // Afficher un message en fonction du score
+            let message = '';
+            if (score >= 27) {
+                message = "🎉 Excellent! Vous maîtrisez très bien CSS!";
+            } else if (score >= 21) {
+                message = "👍 Très bon score! Vous avez de solides connaissances en CSS.";
+            } else if (score >= 15) {
+                message = "👌 Bon travail! Continuez à pratiquer pour vous améliorer.";
+            } else if (score >= 10) {
+                message = "📚 Pas mal! Revoyez les concepts de base pour progresser.";
+            } else {
+                message = "💡 Continuez à apprendre! CSS s'apprend avec de la pratique.";
+            }
+            resultMessage.textContent = message;
+            
+            // Afficher les feedbacks pour chaque question
+            feedbackContainer.innerHTML = '';
+            questions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correct;
+                const letters = ['A', 'B', 'C', 'D'];
+                
+                // Déterminer la couleur du badge de difficulté
+                let badgeClass = '';
+                let badgeText = '';
+                if (question.difficulty === 'easy') {
+                    badgeClass = 'easy-badge';
+                    badgeText = 'Facile';
+                } else if (question.difficulty === 'medium') {
+                    badgeClass = 'medium-badge';
+                    badgeText = 'Intermédiaire';
+                } else {
+                    badgeClass = 'intermediate-badge';
+                    badgeText = 'Avancé';
+                }
+                
+                const feedbackItem = document.createElement('div');
+                feedbackItem.className = `feedback-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                
+                let userAnswerText = 'Aucune réponse';
+                if (userAnswer !== null) {
+                    userAnswerText = `${letters[userAnswer]}. ${question.options[userAnswer]}`;
+                }
+                
+                const correctAnswerText = `${letters[question.correct]}. ${question.options[question.correct]}`;
+                
+                feedbackItem.innerHTML = `
+                    <div class="feedback-question">
+                        <i class="fas fa-question"></i>
+                        <span>Question ${index + 1}: ${question.question}</span>
+                        <span class="difficulty-badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <div class="feedback-answer ${isCorrect ? 'correct-answer' : 'incorrect-answer'}">
+                        <i class="fas ${isCorrect ? 'fa-check' : 'fa-times'}"></i>
+                        <span>Votre réponse: ${userAnswerText}</span>
+                    </div>
+                    ${!isCorrect ? `
+                        <div class="feedback-answer correct-answer">
+                            <i class="fas fa-check"></i>
+                            <span>Réponse correcte: ${correctAnswerText}</span>
+                        </div>
+                    ` : ''}
+                    <div class="feedback-explanation">
+                        <i class="fas fa-lightbulb"></i>
+                        ${question.explanation}
+                    </div>
+                `;
+                
+                feedbackContainer.appendChild(feedbackItem);
+            });
+            
+            // Afficher les résultats et masquer le quiz
+            document.querySelector('.quiz-body').style.display = 'none';
+            resultsContainer.style.display = 'block';
+        }
+
+        // Redémarrer le quiz
+        restartBtn.addEventListener('click', function() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            timeLeft = 25 * 60;
+            
+            document.querySelector('.quiz-body').style.display = 'flex';
+            resultsContainer.style.display = 'none';
+            
+            // Réinitialiser le minuteur
+            timerElement.style.color = 'var(--gray)';
+            
+            // Mélanger à nouveau les questions pour un nouvel ordre aléatoire
+            initQuiz();
+        });
+
+        // Initialiser le quiz au chargement de la page
+        document.addEventListener('DOMContentLoaded', initQuiz);
+    </script>
+</body>
+</html>
